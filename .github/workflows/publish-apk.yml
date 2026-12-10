@@ -1,0 +1,32 @@
+name: Publish Mpanampy APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Reassemble the APK
+        run: |
+          cat chunks/part-* > Mpanampy.apk
+          ls -lh Mpanampy.apk
+          echo "18154b7d066a924db90ca5d5aa29436a4dcafdce32559da1b46c575c075314c4  Mpanampy.apk" | sha256sum -c -
+
+      - name: Attach the APK to the release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Mpanampy 1.0.0
+          body: |
+            Application Android Mpanampy 1.0.0 — tâches, notes et projets, 100 % hors ligne.
+
+            Téléchargez l'APK, ouvrez-le et autorisez l'installation depuis cette source si Android le demande.
+          files: Mpanampy.apk
+          fail_on_unmatched_files: true
